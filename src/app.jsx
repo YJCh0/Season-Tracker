@@ -41,9 +41,9 @@ const T = {
     launches: (dateStr, d) => `${dateStr} 출시 · D-${d}`,
     patchNotes: "패치노트 ↗",
     defaultBuildLabel: "빌드 가이드 ↗",
-    gcalAddStart: "출시일 추가",
+    gcalAddStart: "시작일 추가",
     gcalAddEnd: "종료일 추가",
-    gcalEventStart: (name) => `${name} 출시`,
+    gcalEventStart: (name) => `${name} 시작`,
     gcalEventEnd: (name) => `${name} 종료`,
     startBadgeText: (d) => `출시 D-${d}`,
     endBadgeText: (d) => `종료 D-${d}`,
@@ -86,9 +86,9 @@ const T = {
     launches: (dateStr, d) => `Launches ${dateStr} · D-${d}`,
     patchNotes: "Patch Notes ↗",
     defaultBuildLabel: "Build Guide ↗",
-    gcalAddStart: "Add launch date",
+    gcalAddStart: "Add start date",
     gcalAddEnd: "Add end date",
-    gcalEventStart: (name) => `${name} launches`,
+    gcalEventStart: (name) => `${name} starts`,
     gcalEventEnd: (name) => `${name} ends`,
     startBadgeText: (d) => `Launch D-${d}`,
     endBadgeText: (d) => `Ends D-${d}`,
@@ -214,12 +214,12 @@ function buildICS(games, now, t, lang) {
   games.forEach(game => {
     game.items.forEach(item => {
       if (!item.startDate) return;
-      const { upcoming, active } = itemStatus(item, now);
       const note = tr(item, "note", lang) || "";
-      if (upcoming) {
+      const nowMs = now.getTime();
+      if (new Date(item.startDate).getTime() >= nowMs - 86400000) {
         lines.push(...icsEvent(`${item.id}-start@season-tracker`, item.startDate, t.gcalEventStart(item.name), note));
       }
-      if (active && item.endDate) {
+      if (item.endDate && new Date(item.endDate).getTime() >= nowMs) {
         lines.push(...icsEvent(`${item.id}-end@season-tracker`, item.endDate, t.gcalEventEnd(item.name), note));
       }
     });
@@ -406,14 +406,10 @@ function ItemRow({ item, now, color, lang, t }) {
   const note = tr(item, "note", lang);
   const estimate = tr(item, "estimate", lang);
 
-  let gcalUrl = null, gcalText = null;
-  if (upcoming) {
-    gcalUrl = buildGCalUrl(t.gcalEventStart(item.name), item.startDate, note || "");
-    gcalText = t.gcalAddStart;
-  } else if (active && item.endDate) {
-    gcalUrl = buildGCalUrl(t.gcalEventEnd(item.name), item.endDate, note || "");
-    gcalText = t.gcalAddEnd;
-  }
+  // Both start and end dates get their own Google Calendar button (end only if a real date exists)
+  const gcalLinks = [];
+  if (item.startDate) gcalLinks.push({ url: buildGCalUrl(t.gcalEventStart(item.name), item.startDate, note || ""), text: t.gcalAddStart });
+  if (item.endDate) gcalLinks.push({ url: buildGCalUrl(t.gcalEventEnd(item.name), item.endDate, note || ""), text: t.gcalAddEnd });
 
   return (
     <div style={{
@@ -508,8 +504,8 @@ function ItemRow({ item, now, color, lang, t }) {
             {item.buildLabel || t.defaultBuildLabel}
           </a>
         )}
-        {gcalUrl && (
-          <a href={gcalUrl} target="_blank" rel="noopener noreferrer"
+        {gcalLinks.map((g, i) => (
+          <a key={i} href={g.url} target="_blank" rel="noopener noreferrer"
             onClick={e => e.stopPropagation()}
             style={{
               fontSize: 9, fontWeight: 700, letterSpacing: 0.5,
@@ -520,9 +516,9 @@ function ItemRow({ item, now, color, lang, t }) {
               display: "inline-flex", alignItems: "center", gap: 3,
             }}
           >
-            📅 {gcalText}
+            📅 {g.text}
           </a>
-        )}
+        ))}
       </div>
     </div>
   );

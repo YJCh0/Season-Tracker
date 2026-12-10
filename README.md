@@ -164,13 +164,13 @@ The **"Notifications On/Off"** button requests browser notification permission. 
 
 ## 📅 Add to Google Calendar
 
-When a roadmap item has an upcoming launch or a known end date, you'll see a **"📅 Add launch date" / "📅 Add end date"** button. Clicking it opens a new tab with Google Calendar pre-filled with a 1-hour event — just hit save. No login or app install needed; it works the same on Android, iPhone, or desktop.
+When a roadmap item has a start date and/or a known end date, you'll see **"📅 Add start date"** and **"📅 Add end date"** buttons (the end button only appears once an end date is known). Clicking one opens a new tab with Google Calendar pre-filled with a 1-hour event — just hit save. No login or app install needed; it works the same on Android, iPhone, or desktop.
 
 ---
 
 ## 📥 Export all events (.ics)
 
-The **"📥 Export Calendar"** button in the control bar downloads a single `.ics` file containing every upcoming launch and active end date across *all* tracked games at once. Import it into Google Calendar, Apple Calendar, Outlook, or any calendar app that supports the standard iCalendar format.
+The **"📥 Export Calendar"** button in the control bar downloads a single `.ics` file containing every start and end date that is still current or in the future across *all* tracked games at once. Import it into Google Calendar, Apple Calendar, Outlook, or any calendar app that supports the standard iCalendar format.
 
 ---
 
