@@ -283,7 +283,7 @@ function RingCenter({ logo, icon, size }) {
   if (logo && imgOk) {
     return (
       <img src={LOGO_BASE + logo} alt="" onError={() => setImgOk(false)}
-        style={{ width: size * 0.52, height: size * 0.52, objectFit: "contain", borderRadius: 4 }} />
+        style={{ width: size * 0.8, height: size * 0.8, objectFit: "contain", borderRadius: "50%" }} />
     );
   }
   return <span style={{ fontSize: size * 0.3 }}>{icon}</span>;
