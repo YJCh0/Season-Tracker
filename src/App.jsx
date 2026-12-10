@@ -250,11 +250,11 @@ function collectHighlights(games, now) {
       const { upcoming, active } = itemStatus(item, now);
       if (upcoming) {
         const d = daysBetween(now, item.startDate);
-        if (d <= 7) out.push({ gameId: game.id, shortName: game.shortName, color: game.accentColor, icon: item.icon, name: item.name, kind: "start", days: d });
+        if (d <= 7) out.push({ gameId: game.id, shortName: game.shortName, color: game.accentColor, icon: item.icon, logo: item.logo, gameLogo: game.logo, name: item.name, kind: "start", days: d });
       }
       if (active && item.endDate) {
         const d = daysBetween(now, item.endDate);
-        if (d <= 7) out.push({ gameId: game.id, shortName: game.shortName, color: game.accentColor, icon: item.icon, name: item.name, kind: "end", days: d });
+        if (d <= 7) out.push({ gameId: game.id, shortName: game.shortName, color: game.accentColor, icon: item.icon, logo: item.logo, gameLogo: game.logo, name: item.name, kind: "end", days: d });
       }
     });
   });
@@ -277,12 +277,16 @@ function Ring({ pct, color, size = 72, strokeWidth = 4 }) {
     </svg>
   );
 }
-function RingCenter({ logo, icon, size }) {
-  const [imgOk, setImgOk] = useState(!!logo);
-  useEffect(() => { setImgOk(!!logo); }, [logo]);
-  if (logo && imgOk) {
+function RingCenter({ logo, fallbackLogo, icon, size }) {
+  // Try the item/season logo first, then the game logo, then the emoji.
+  const candidates = [logo, fallbackLogo].filter((v, i, a) => v && a.indexOf(v) === i);
+  const key = candidates.join("|");
+  const [idx, setIdx] = useState(0);
+  useEffect(() => { setIdx(0); }, [key]);
+  const src = candidates[idx];
+  if (src) {
     return (
-      <img src={LOGO_BASE + logo} alt="" onError={() => setImgOk(false)}
+      <img src={LOGO_BASE + src} alt="" onError={() => setIdx(i => i + 1)}
         style={{ width: size * 0.8, height: size * 0.8, objectFit: "contain", borderRadius: "50%" }} />
     );
   }
@@ -374,7 +378,9 @@ function HighlightsBar({ highlights, onJump, t }) {
             onMouseEnter={e => e.currentTarget.style.background = "rgba(255,255,255,0.05)"}
             onMouseLeave={e => e.currentTarget.style.background = "transparent"}
           >
-            <span style={{ fontSize: 14, flexShrink: 0 }}>{h.icon}</span>
+            <span style={{ width: 22, height: 22, flexShrink: 0, display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
+              <RingCenter logo={h.logo} fallbackLogo={h.gameLogo} icon={h.icon} size={26} />
+            </span>
             <span style={{ fontSize: 11, fontWeight: 700, color: h.color, fontFamily: "'Courier New',monospace", flexShrink: 0 }}>
               {h.shortName}
             </span>
@@ -395,7 +401,7 @@ function HighlightsBar({ highlights, onJump, t }) {
 }
 
 // ━━━ Roadmap item row ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-function ItemRow({ item, now, color, lang, t }) {
+function ItemRow({ item, now, color, lang, t, gameLogo }) {
   const { unknown, upcoming, active, done } = itemStatus(item, now);
 
   const pct     = calcProgress(item.startDate, item.endDate, now);
@@ -423,7 +429,7 @@ function ItemRow({ item, now, color, lang, t }) {
       <div style={{ position: "relative", width: 44, height: 44, flexShrink: 0 }}>
         <Ring pct={done ? 100 : active ? pct : null} color={ringColor} size={44} strokeWidth={3} />
         <div style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
-          <RingCenter logo={item.logo} icon={item.icon} size={44} />
+          <RingCenter logo={item.logo} fallbackLogo={gameLogo} icon={item.icon} size={44} />
         </div>
       </div>
 
@@ -594,7 +600,7 @@ const GameCard = React.forwardRef(function GameCard(
         <div style={{ position: "relative", width: ringSize, height: ringSize + (compact ? 0 : 10), flexShrink: 0 }}>
           <Ring pct={dispPct} color={game.accentColor} size={ringSize} strokeWidth={compact ? 3 : 4} />
           <div style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: compact ? 0 : 10, display: "flex", alignItems: "center", justifyContent: "center" }}>
-            <RingCenter logo={ringLogo} icon={ringIcon} size={ringSize} />
+            <RingCenter logo={ringLogo} fallbackLogo={game.logo} icon={ringIcon} size={ringSize} />
           </div>
           {!compact && dispPct != null && <PctBadge pct={dispPct} color={game.accentColor} />}
         </div>
@@ -633,7 +639,7 @@ const GameCard = React.forwardRef(function GameCard(
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {game.items.map(item => (
-              <ItemRow key={item.id} item={item} now={now} color={game.accentColor} lang={lang} t={t} />
+              <ItemRow key={item.id} item={item} now={now} color={game.accentColor} lang={lang} t={t} gameLogo={game.logo} />
             ))}
           </div>
         </div>
@@ -677,7 +683,7 @@ function WidgetPreviewModal({ games, now, lang, t, onClose }) {
                 display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
                 gap: 4, padding: 6,
               }}>
-                <RingCenter logo={current?.logo || game.logo} icon={current?.icon || game.icon} size={34} />
+                <RingCenter logo={current?.logo} fallbackLogo={game.logo} icon={current?.icon || game.icon} size={34} />
                 <span style={{ fontSize: 9, fontWeight: 800, color: game.accentColor, fontFamily: "'Courier New',monospace" }}>
                   {game.shortName}
                 </span>
