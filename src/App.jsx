@@ -142,12 +142,14 @@ function tr(obj, field, lang) {
 }
 function elapsedText(days, lang) {
   if (lang === "en") {
-    if (days <= 0) return "Not started";
+    if (days < 0) return "Not started";
+    if (days === 0) return "Day 1";
     if (days < 7) return `Day ${days}`;
     const w = Math.floor(days / 7), r = days % 7;
     return r === 0 ? `Week ${w}` : `${w}w ${r}d`;
   }
-  if (days <= 0) return "시작 전";
+  if (days < 0) return "시작 전";
+  if (days === 0) return "첫날";
   if (days < 7) return `${days}일째`;
   const w = Math.floor(days / 7), r = days % 7;
   return r === 0 ? `${w}주째` : `${w}주 ${r}일째`;
