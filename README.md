@@ -182,7 +182,7 @@ The **"📱 Widget Preview"** button opens a mockup styled like an iOS home-scre
 
 ## 🩺 Update-check script
 
-Instead of manually eyeballing 10 games' worth of dates, this script scans `games.json` and flags anything that looks off.
+Instead of manually eyeballing 8 games' worth of dates, this script scans `games.json` and flags anything that looks off.
 
 ```bash
 npm run check
@@ -255,7 +255,7 @@ Static files land in `dist/`. Upload to Vercel, Netlify, GitHub Pages, or any st
 
 ---
 
-## 🗂️ Games currently tracked (10)
+## 🗂️ Games currently tracked (8)
 
 | Game | Roadmap basis |
 |---|---|
@@ -265,10 +265,8 @@ Static files land in `dist/`. Upload to Vercel, Netlify, GitHub Pages, or any st
 | Path of Exile 2 | League |
 | World of Warcraft | Raid |
 | Hearthstone | Expansion |
-| StarCraft II | Patch |
-| Overwatch (formerly Overwatch 2) | Season |
 | Last Epoch | Cycle (Season) |
-| Torchlight: Infinite | Season |
+| World of Warcraft: Forever | Raid phase |
 
 ---
 
@@ -276,10 +274,17 @@ Static files land in `dist/`. Upload to Vercel, Netlify, GitHub Pages, or any st
 
 Dates come from official announcements or reliable community sources (Wowhead, Maxroll, etc.). The `_readme.최종_업데이트` field at the top of `games.json`, and the "Last updated" line at the bottom of the app, show when the data was last checked. When a developer changes or announces a date, just edit `games.json` directly.
 
-**Note**: "Overwatch 2" was officially rebranded to just **"Overwatch"** (dropping the "2") in February 2026. This tracker keeps the internal id `ow2` for compatibility, but displays the name "Overwatch."
 
 ---
 
 ## 📝 Contributing notes for future updates
 
 Going forward, **this README is maintained in English**. When updating the project (new games, new features, data refreshes), keep this file in English — translate as needed rather than switching languages mid-document.
+
+---
+
+## 🌐 Live site (GitHub Pages)
+
+The site is published at **https://yjch0.github.io/Season-Tracker/**.
+
+Every push to `main` triggers `.github/workflows/deploy.yml`, which runs `npm run build` and publishes the `dist/` folder. One-time setup: in the repository's **Settings → Pages → Build and deployment → Source**, choose **GitHub Actions** (not "Deploy from a branch" — serving the raw source shows a blank page because browsers can't run `.jsx` files).
